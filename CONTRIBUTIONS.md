@@ -12,6 +12,7 @@
 git clone https://github.com/chrismarksus/ScrumChartBoard.git
 cd ScrumChartBoard
 npm install
+cd server && npm install && cd ..
 ```
 
 ---
@@ -94,6 +95,8 @@ Runs all specs — Colors, ThemeSwitcher, Templates, Helper, GetData, Model, all
 ```bash
 npm test
 ```
+
+`npm test` runs the jsdom specs and `server/security.test.js` (path traversal on `/teams`, board round-trip, and rate limiting). The server suite needs the `server/` install above.
 
 ### E2E tests
 

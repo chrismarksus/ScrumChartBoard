@@ -10,7 +10,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint app/scripts/",
-    "test": "node test/node-runner.js",
+    "test": "node test/node-runner.js && node --test --test-concurrency=1 server/security.test.js",
     "screenshot": "node scripts/screenshot.js",
     "test:e2e": "node test/e2e.js",
     "test:visual": "node test/visual.js",

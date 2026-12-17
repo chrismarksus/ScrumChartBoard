@@ -20,6 +20,9 @@ export default class Board {
     if (!el) return;
     this._lastContainerId = containerId;
     el.innerHTML = this._html();
+    this._mountCards(el);
+    const filterInput = el.querySelector('.board-filter');
+    if (filterInput) filterInput.value = this._backlogFilter || '';
     this._bind(el);
     this._initSortable(el);
   }
@@ -30,27 +33,86 @@ export default class Board {
     }</div></div>`;
   }
 
-  _colHtml(status) {
+  _cardsFor(status) {
     let all = this._store.getCards().filter(c => c.status === status);
     if (status === 'backlog' && this._backlogFilter) {
       const f = this._backlogFilter.toLowerCase();
       all = all.filter(c => (c.title || '').toLowerCase().includes(f) || (c.type || '').toLowerCase().includes(f));
     }
     const visible = status === 'backlog' ? all.slice(0, this._backlogLimit) : all;
+    return { all, visible };
+  }
+
+  _colHtml(status) {
+    const { all } = this._cardsFor(status);
     const remaining = status === 'backlog' ? all.length - this._backlogLimit : 0;
     return `<div class="board-col">
       <div class="board-col-header">
         <span class="board-col-title">${LABELS[status]}</span>
         <span class="board-col-count">${all.length}</span>
         ${status === 'backlog' ? '<button class="board-import-btn" data-action="csv" title="Import cards from CSV (columns: title,type,points,blocked,status?,intervalId? for roundtrip)">Import CSV</button><a href="samples/sample-board-cards.csv" download class="board-import-btn" style="margin-left:4px;text-decoration:none;" title="Download starter CSV with example cards (title,type,points,blocked,status,intervalId)">Sample CSV</a><button class="board-import-btn" data-action="github" title="Import open issues from a public (or token-auth) GitHub repo as cards. Labels map to type (bug->Bug, etc); (N) or [N] in title/body for points. Imports to backlog.">Import GitHub</button><button class="board-import-btn" data-action="export-csv" title="Export current cards as CSV (with status, intervalId for roundtrip import)." style="margin-left:4px;">Export Cards CSV</button><button class="board-import-btn" data-action="export" title="Export current board cards + planner intervals/timelines as the 3 JSON files (dashboard.json, project.json, intervals.json) for static hosting or editor import. Uses live board data via BoardAdapter." style="margin-left:4px;">Export JSON</button><button class="board-import-btn" data-action="export-state" title="Export full board state {cards,intervals,timelines} as JSON for backup/roundtrip." style="margin-left:4px;">Export State</button><button class="board-import-btn" data-action="import-state" title="Import full board state JSON (replaces current planning data)." style="margin-left:4px;">Import State</button>' : ''}
-        ${status === 'backlog' ? `<input class="board-filter" type="text" placeholder="Filter backlog..." value="${this._backlogFilter || ''}">` : ''}
+        ${status === 'backlog' ? '<input class="board-filter" type="text" placeholder="Filter backlog...">' : ''}
       </div>
       ${status === 'backlog' ? this._formHtml() : ''}
-      <div class="board-col-cards" data-status="${status}">
-        ${visible.map(c => this._cardHtml(c)).join('')}
-      </div>
+      <div class="board-col-cards" data-status="${status}"></div>
       ${remaining > 0 ? `<button class="board-load-more">Load ${remaining} more</button>` : ''}
     </div>`;
+  }
+
+  _mountCards(root) {
+    STATUSES.forEach(status => {
+      const col = root.querySelector(`.board-col-cards[data-status="${status}"]`);
+      if (!col) return;
+      this._cardsFor(status).visible.forEach(card => col.appendChild(this._cardElement(card)));
+    });
+  }
+
+  _cardElement(card) {
+    const id = card.id == null ? '' : String(card.id);
+    const wrap = document.createElement('div');
+    wrap.className = 'board-card' + (card.blocked ? ' is-blocked' : '');
+    wrap.dataset.id = id;
+
+    const header = document.createElement('div');
+    header.className = 'board-card-header';
+    const type = document.createElement('span');
+    type.className = 'board-card-type';
+    type.textContent = card.type || 'Story';
+    header.appendChild(type);
+    if (card.points) {
+      const points = document.createElement('span');
+      points.className = 'board-card-points';
+      points.textContent = String(card.points);
+      header.appendChild(points);
+    }
+
+    const title = document.createElement('div');
+    title.className = 'board-card-title';
+    title.dataset.editableTitle = id;
+    title.textContent = card.title == null ? '' : String(card.title);
+
+    const footer = document.createElement('div');
+    footer.className = 'board-card-footer';
+    const label = document.createElement('label');
+    label.className = 'board-card-blocked-label';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.className = 'board-card-blocked-cb';
+    cb.dataset.id = id;
+    if (card.blocked) cb.checked = true;
+    label.appendChild(cb);
+    label.appendChild(document.createTextNode(' Blocked'));
+    const del = document.createElement('button');
+    del.className = 'board-card-delete';
+    del.dataset.id = id;
+    del.textContent = '×';
+    footer.appendChild(label);
+    footer.appendChild(del);
+
+    wrap.appendChild(header);
+    wrap.appendChild(title);
+    wrap.appendChild(footer);
+    return wrap;
   }
 
   _formHtml() {
@@ -62,22 +124,6 @@ export default class Board {
         <button type="submit" class="board-add-btn">Add</button>
       </div>
     </form>`;
-  }
-
-  _cardHtml(card) {
-    return `<div class="board-card${card.blocked ? ' is-blocked' : ''}" data-id="${card.id}">
-      <div class="board-card-header">
-        <span class="board-card-type">${card.type || 'Story'}</span>
-        ${card.points ? `<span class="board-card-points">${card.points}</span>` : ''}
-      </div>
-      <div class="board-card-title" data-editable-title="${card.id}">${this._esc(card.title)}</div>
-      <div class="board-card-footer">
-        <label class="board-card-blocked-label">
-          <input type="checkbox" class="board-card-blocked-cb" data-id="${card.id}"${card.blocked ? ' checked' : ''}> Blocked
-        </label>
-        <button class="board-card-delete" data-id="${card.id}">×</button>
-      </div>
-    </div>`;
   }
 
   _esc(str) {
