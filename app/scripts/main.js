@@ -172,9 +172,8 @@ function setActiveTab(tab) {
       window.addEventListener('pagehide', main.destroy);
     }).catch((err) => {
       console.error(err);
-      document.getElementById('main').innerHTML = Templates.nodata({
-        'links': urlStorage
-      });
+      const mainEl = document.getElementById('main');
+      if (mainEl) Templates.renderNoData(mainEl, { links: urlStorage });
     });
   } else {
     window.location.replace('./index.html');

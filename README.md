@@ -233,6 +233,8 @@ node server/index.js
 # visit http://localhost:3001?team=abc&project=sample&apiBase=http://localhost:3001
 ```
 
+`/board`, `/teams`, and the built files under `dist/` are rate limited to 300 requests per minute per IP. Override with `RATE_LIMIT_MAX` and `RATE_LIMIT_WINDOW_MS`.
+
 For plain static hosting (no board sync): just serve the `dist/` folder contents and use localStorage-only board + Export JSON for the classic 3-file dashboard path.
 
 See DATA_FORMAT.md, the roadmap, and CONTRIBUTIONS.md for more. Phase 1 (self-host packaging + roundtrip + capacity/velocity/GH import) shipped in v0.4.0; a non-technical ScrumMaster can now self-host a useful instance in <5 minutes with Docker (goal achieved). Phase 2 focuses on hosted cloud accounts/projects.

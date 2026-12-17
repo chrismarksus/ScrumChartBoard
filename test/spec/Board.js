@@ -50,6 +50,27 @@ describe('Board', function () {
       store.addCard({ title: '<b>bold</b>', type: 'Story' });
       board.render('panel-board');
       assert.include(document.querySelector('.board-card-title').innerHTML, '&lt;b&gt;');
+      assert.equal(document.querySelector('.board-card-title').textContent, '<b>bold</b>');
+    });
+
+    it('renders card type and id as text, not markup', function () {
+      const card = store.addCard({ title: 'T', type: '<img src=x onerror=alert(1)>' });
+      card.id = '"><img src=x>';
+      board.render('panel-board');
+      assert.equal(document.querySelectorAll('img').length, 0);
+      assert.equal(document.querySelector('.board-card-type').textContent, '<img src=x onerror=alert(1)>');
+      assert.equal(document.querySelector('.board-card').dataset.id, '"><img src=x>');
+    });
+
+    it('keeps backlog filter text out of HTML markup', function () {
+      store.addCard({ title: 'Keep me', type: 'Story' });
+      board.render('panel-board');
+      const input = document.querySelector('.board-filter');
+      input.value = '"><img src=x onerror=alert(1)>';
+      input.dispatchEvent(new window.Event('input', { bubbles: true }));
+      assert.equal(document.querySelectorAll('img').length, 0);
+      assert.equal(document.querySelector('.board-filter').value, '"><img src=x onerror=alert(1)>');
+      assert.equal(document.querySelectorAll('.board-card').length, 0);
     });
 
     it('marks blocked cards with is-blocked class', function () {

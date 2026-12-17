@@ -11,7 +11,7 @@ class Helper {
     return `${mm}/${dd}/${yy}`;
   }
   queryString(str, win = window) {
-    var v = win.location.search.match(new RegExp('(?:[\?\&]'+str+'=)([^&]+)'));
+    var v = win.location.search.match(new RegExp('(?:[?&]'+str+'=)([^&]+)'));
     return v ? v[1] : null;
   }
   calcPercentage(completed, commited){
