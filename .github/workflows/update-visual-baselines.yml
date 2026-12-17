@@ -8,9 +8,18 @@ on:
         required: true
         default: master
 
+permissions:
+  contents: read
+
 jobs:
   update:
     runs-on: ubuntu-latest
+    # Overrides the workflow default. contents: write pushes the baseline branch;
+    # pull-requests: write opens the follow-up pull request. Job permissions replace
+    # the workflow set rather than adding to it.
+    permissions:
+      contents: write
+      pull-requests: write
 
     steps:
       - uses: actions/checkout@v5
