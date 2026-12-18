@@ -22,6 +22,16 @@
         let result = helper.queryString('test', winMock);
         expect(result).to.eql('tom');
       });
+      it('should read a parameter that follows an ampersand', function () {
+        let winMock = {
+          removeEventListener: () => {},
+          location: {
+            search: '?foo=1&test=tom'
+          }
+        };
+        let result = helper.queryString('test', winMock);
+        expect(result).to.eql('tom');
+      });
       it('should return null when the query parameter is not found', function () {
         let winMock = {
           removeEventListener: () => {},

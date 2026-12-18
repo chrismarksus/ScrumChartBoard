@@ -124,7 +124,7 @@
       });
       it('renders sample data link when no prior links exist', () => {
         const out = Templates.nodata({ links: [] });
-        expect(out).to.include('team=abc&project=sample');
+        expect(out).to.include('team=abc&amp;project=sample');
       });
       it('renders previous project links when links are provided', () => {
         const out = Templates.nodata({ links: [{ team: 'myteam', project: 'myproject' }] });
@@ -138,6 +138,22 @@
         ]});
         expect(out).to.include('team=a');
         expect(out).to.include('team=b');
+      });
+      it('escapes team and project text and encodes the link', () => {
+        const out = Templates.nodata({ links: [{ team: '<script>', project: 'a"b' }] });
+        expect(out).to.not.include('<script>');
+        expect(out).to.include('&lt;script&gt;');
+        expect(out).to.include('team=%3Cscript%3E');
+        expect(out).to.include('project=a%22b');
+      });
+      it('renderNoData writes text nodes instead of interpreting HTML', () => {
+        const host = document.createElement('div');
+        host.id = 'main';
+        Templates.renderNoData(host, { links: [{ team: '<img src=x>', project: 'p' }] });
+        expect(host.querySelector('img')).to.equal(null);
+        expect(host.textContent).to.include('DOH!');
+        expect(host.textContent).to.include('<img src=x>');
+        expect(host.querySelector('a').getAttribute('href')).to.include('team=%3Cimg%20src%3Dx%3E');
       });
     });
 

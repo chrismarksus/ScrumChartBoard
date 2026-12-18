@@ -66,12 +66,13 @@ The app is a SPA that renders Scrum metric charts from JSON files. Board data pe
 - `ThemeSwitcher` saves the preference to `localStorage` and calls `location.reload()` on change so charts re-render with updated colors
 - An inline script at the top of `<body>` in both `index.html` and `dashboard.html` applies the saved class before the module loads, preventing flash of unstyled content
 
-**Test runner (`test/node-runner.js`):** Node-based jsdom + Mocha runner; no browser required. All specs including `Scrum.js` are covered.
+**Test runner (`test/node-runner.js`):** Node-based jsdom + Mocha runner; no browser required. All specs including `Scrum.js` are covered. `npm test` also runs `server/security.test.js` (install `server/` dependencies first).
 
 **Data format:** See `DATA_FORMAT.md` for the full JSON schema. Team data lives in `teams/<teamName>/` (not checked in; not included in `dist/`).
 
 **REST server (`server/`):**
-- `server/index.js` — Express app; `GET /board` and `POST /board` with `?team=X&project=Y` query params
+- `server/index.js` — Express app; `GET /board` and `POST /board` with `?team=X&project=Y` query params. `/teams` is served with `express.static` (`dist/teams`, then `test/teams`) and rejects `..` / null-byte paths. Filesystem routes are rate limited (default 300 requests/minute per IP; `RATE_LIMIT_MAX`, `RATE_LIMIT_WINDOW_MS`).
+- `server/package.json` overrides `proxy-addr` to `~2.0.8` because Express 4 depends on `proxy-addr@~2.0.7`.
 - `server/data/` — one JSON file per team/project (`{team}_{project}.json`); gitignored
 
 ## Workflow

@@ -227,21 +227,62 @@ const Templates = {
 </div>`;
   },
 
+  renderNoData(parent, data) {
+    if (!parent) return;
+    const links = data && Array.isArray(data.links) ? data.links : [];
+    parent.replaceChildren();
+
+    const container = document.createElement('div');
+    container.className = 'container';
+    const row = document.createElement('div');
+    row.className = 'row';
+    const col = document.createElement('div');
+    col.className = 'twelve columns';
+
+    const h1 = document.createElement('h1');
+    h1.setAttribute('style', 'color:#666;');
+    h1.appendChild(document.createTextNode('DOH! '));
+    const small = document.createElement('small');
+    small.textContent = 'There is not data available!';
+    h1.appendChild(small);
+    col.appendChild(h1);
+
+    if (links.length) {
+      const p = document.createElement('p');
+      p.textContent = 'But it looks like I found some projects that you looked at before.';
+      col.appendChild(p);
+      const ul = document.createElement('ul');
+      links.forEach(l => {
+        const team = l && l.team != null ? String(l.team) : '';
+        const project = l && l.project != null ? String(l.project) : '';
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.setAttribute('href', './?team=' + encodeURIComponent(team) + '&project=' + encodeURIComponent(project));
+        a.textContent = 'Team: ' + team + ' Project: ' + project;
+        li.appendChild(a);
+        ul.appendChild(li);
+      });
+      col.appendChild(ul);
+    } else {
+      const p = document.createElement('p');
+      p.appendChild(document.createTextNode('Either there are missing parameters in the url or the json files are not on the server. Please view the '));
+      const a = document.createElement('a');
+      a.setAttribute('href', './?team=abc&project=sample');
+      a.textContent = 'sample data';
+      p.appendChild(a);
+      p.appendChild(document.createTextNode('.'));
+      col.appendChild(p);
+    }
+
+    row.appendChild(col);
+    container.appendChild(row);
+    parent.appendChild(container);
+  },
+
   nodata(data) {
-    const body = data.links && data.links.length
-      ? `<p>But it looks like I found some projects that you looked at before.</p>
-        <ul>
-          ${data.links.map(l => `<li><a href="./?team=${l.team}&project=${l.project}">Team: ${l.team} Project: ${l.project}</a></li>`).join('\n          ')}
-        </ul>`
-      : '<p>Either there are missing parameters in the url or the json files are not on the server. Please view the <a href="./?team=abc&project=sample">sample data</a>.</p>';
-    return `<div class="container">
-  <div class="row">
-    <div class="twelve columns">
-      <h1 style="color:#666;">DOH! <small>There is not data available!</small></h1>
-      ${body}
-    </div>
-  </div>
-</div>`;
+    const host = document.createElement('div');
+    Templates.renderNoData(host, data);
+    return host.innerHTML;
   }
 
 };
