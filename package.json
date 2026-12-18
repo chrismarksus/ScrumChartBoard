@@ -20,7 +20,7 @@
     "@babel/core": "^7.29.20",
     "@babel/preset-env": "^7.29.5",
     "@babel/register": "^7.29.3",
-    "chai": "^4.5.0",
+    "chai": "^6.3.0",
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
     "jquery": "^4.1.0",
