@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v5
         with:
@@ -73,7 +73,7 @@ jobs:
     # Verifies the Phase 1 self-host packaging (Dockerfile + compose) builds and produces a runnable unified SPA+API container.
     # Provides ongoing CI guarantee for the one-command self-host story (even as we enter Phase 2). Includes quick smoke for E2E verification of the packaged result.
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Verify Docker packaging (build + basic self-host smoke)
         run: |
