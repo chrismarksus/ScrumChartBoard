@@ -17,15 +17,15 @@
     "test:visual:update": "node test/visual.js --update-snapshots"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.20",
-    "@babel/preset-env": "^7.29.5",
-    "@babel/register": "^7.29.3",
+    "@babel/core": "^8.1.8",
+    "@babel/preset-env": "^8.1.5",
+    "@babel/register": "^8.1.8",
     "chai": "^6.3.0",
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
     "jquery": "^4.1.0",
     "jsdom": "^29.1.1",
-    "mocha": "^11.3.0",
+    "mocha": "^12.0.3",
     "pixelmatch": "^7.2.0",
     "pngjs": "^7.0.0",
     "puppeteer": "^26.3.0",
@@ -33,7 +33,9 @@
     "vite": "^8.4.3"
   },
   "overrides": {
-    "serialize-javascript": "^7.1.5"
+    "serialize-javascript": "^7.1.5",
+    "glob": "^14.0.9",
+    "minimatch": "^11.0.18"
   },
   "dependencies": {
     "chart.js": "^4.6.3",
