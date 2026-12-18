@@ -2,7 +2,7 @@
 # that serves both the static app and the /board API.
 
 # Stage 1: build client
-FROM node:24-alpine AS builder
+FROM node:25-alpine AS builder
 WORKDIR /app
 
 # Install deps for root (client build)
@@ -16,7 +16,7 @@ COPY . .
 RUN npm run build
 
 # Stage 2: runtime with server + built assets
-FROM node:24-alpine
+FROM node:25-alpine
 WORKDIR /app
 
 # Install only production deps for the server (cache manifests, then source after to protect node_modules)
