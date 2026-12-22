@@ -123,11 +123,17 @@ function createApp(options = {}) {
   // Serve the built static SPA (dist/) + API on the *same port* for easy self-host.
   // Place *after* API routes so /board etc are handled by the API handlers above.
   // SPA fallback serves index.html for client-side routes.
-  const distPath = path.join(__dirname, '../dist');
+  // options.distPath lets tests mount a fixture without a production build.
+  const distPath = options.distPath
+    ? path.resolve(options.distPath)
+    : path.join(__dirname, '../dist');
   if (fs.existsSync(distPath)) {
     app.use(filesystemLimiter);
     app.use(express.static(distPath, { index: false }));
-    app.get('*', (req, res) => {
+    // Express 5 (path-to-regexp v8) rejects a bare "*": PathError "Missing parameter
+    // name". "{*splat}" is optional, so this matches both "/" and nested client
+    // routes. "/*splat" would skip "/".
+    app.get('/{*splat}', (req, res) => {
       // Don't catch API paths
       if (req.path.startsWith('/board') || req.path.startsWith('/teams')) {
         return res.status(404).json({ error: 'Not found' });
@@ -147,7 +153,10 @@ if (require.main === module) {
   const port = DEFAULT_PORT;
   const dataDir = process.env.BOARD_DATA_DIR || path.join(__dirname, 'data');
   const distPath = path.join(__dirname, '../dist');
-  app.listen(port, () => {
+  // Express 5 passes listen failures (EADDRINUSE, etc.) to this callback
+  // instead of throwing. Re-throw so a failed boot does not log success.
+  app.listen(port, (error) => {
+    if (error) throw error;
     console.log(`ScrumChartBoard server listening on http://localhost:${port}`);
     console.log(`Data directory: ${dataDir}`);
     if (fs.existsSync(distPath)) {
