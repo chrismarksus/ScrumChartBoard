@@ -155,14 +155,18 @@ Phase 0 success criteria met. Phase 1 (self-host packaging, roundtrip, capacity/
 
 ### Phase 2 — Hosted Cloud Foundation (enables "Team" tier)
 
-- Authentication & accounts (email magic links or OAuth first; add SSO/SAML later for paid).
-- Project model: users own or are invited to projects. Each project has unified config + board state + (later) historical snapshots.
-- Replace or augment anonymous `team`/`project` strings with proper ownership. The thin `server/` becomes the seed for (or is replaced by) a real multi-tenant backend.
-- Hosted "Start free project" flow from landing that creates an account + project and lands the user in a live dashboard + board (server is authoritative; localStorage is cache/sync).
-- Read-only shareable links (token or project visibility setting).
-- Basic user dashboard: list of my projects, recent activity.
-- Persistence story: server wins for cloud users; graceful offline + conflict notes.
-- Billing hooks (Stripe customer/project metadata) even if actual charging is soft-launched.
+Umbrella: GitHub issue #116. Open-core self-host anonymous `?team=` / `?project=` mode (optional `?apiBase=`) stays fully functional; cloud is additive. No half-auth. Architecture choices marked **OPEN DECISION** in the slice specs are for the owner — do not treat recommendations as already decided.
+
+Implement in this dependency order (each slice is independently shippable once its dependencies have landed):
+
+1. **(a) Multi-tenant backend + data model** — `spec.cloud_backend.md`. No slice dependency. OPEN DECISIONS: hosting topology, database, app-owned schema vs BaaS.
+2. **(b) Authentication & accounts** — `spec.auth_accounts.md`. Depends on (a). OPEN DECISIONS: magic link vs OAuth, auth implementation, session transport. SSO/SAML later for paid.
+3. **(c) Project ownership, membership & invites** — `spec.project_ownership.md`. Depends on (a)(b). Users own or are invited to projects; each project holds unified config + board state + (later) historical snapshots. Cloud IDs augment anonymous `team`/`project` strings; they do not remove self-host URLs.
+4. **(d) Server-authoritative sync** — `spec.cloud_sync.md`. Depends on (a)(b)(c). Server wins for cloud users; localStorage is cache; graceful offline + conflict notes.
+5. **(e) Read-only shareable links** — `spec.shareable_links.md`. Depends on (a)(b)(c)(d). OPEN DECISION: token vs visibility setting.
+6. **(f) Hosted "Start free project" + user dashboard** — `spec.hosted_onboarding.md`. Depends on (a)–(e). Landing flow creates an account + project and lands in a live dashboard + board; user dashboard lists my projects and recent activity. See also `spec.landing.md`.
+7. **(g) Billing hooks** — `spec.billing_hooks.md`. Depends on (a)(b)(c). Stripe customer/project metadata; charging stays soft-launched. OPEN DECISIONS: Customer = user vs project, soft-launch depth.
+
 - Success: a new user can sign up and have a real, shareable, multi-device project with both planning and charts in < 60 seconds.
 
 ### Phase 3 — Integrations & Monetization
@@ -248,6 +252,7 @@ Phase 0 success criteria met. Phase 1 (self-host packaging, roundtrip, capacity/
 
 - Marketing & pricing vision: `spec.landing.md`, `app/index.html` (hero, pricing section, final CTA).
 - Navigation policy: `spec.main_tabbar.md`.
+- Phase 2 hosted slices: `spec.cloud_backend.md`, `spec.auth_accounts.md`, `spec.project_ownership.md`, `spec.cloud_sync.md`, `spec.shareable_links.md`, `spec.hosted_onboarding.md`, `spec.billing_hooks.md`.
 - Detailed behaviors: `spec.board.md`, `spec.interval_planner.md`, `spec.timeline_editor.md`, `spec.dashboard.md`, and siblings.
 - Data format (chart JSONs): `DATA_FORMAT.md`.
 - Implementation entry points: `app/scripts/main.js`, `Store.js`, `GetData.js`, `Model.js`, `server/index.js`, `vite.config.js`.
